@@ -3,6 +3,7 @@ services:
     name: ratelimiter-shield
     runtime: docker
     plan: free
+    rootDir: ratelimiter-shield
     envVars:
       - key: PORT
         value: 8090
