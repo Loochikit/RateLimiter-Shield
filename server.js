@@ -137,7 +137,7 @@ const finalizeRequestLog = (clientIp, method, urlPath, statusCode, startTime, al
 };
 
 // --- Mock Upstream Backend ---
-app.get("/api/mock-upstream", (req, res) => {
+app.get(["/api/mock-upstream", "/api/data/fetch"], (req, res) => {
   const delay = req.query.delay ? parseInt(req.query.delay) : 30; // mock response delay
   setTimeout(() => {
     res.json({
@@ -276,7 +276,7 @@ app.post("/api/control/trigger-request", (req, res) => {
   const options = {
     hostname: "127.0.0.1",
     port: GATEWAY_PORT,
-    path: `/api/data/fetch?delay=${delay || 30}`,
+    path: `/api/mock-upstream?delay=${delay || 30}`,
     method: "GET",
     headers
   };
@@ -285,10 +285,16 @@ app.post("/api/control/trigger-request", (req, res) => {
     let body = "";
     proxyRes.on("data", (chunk) => (body += chunk));
     proxyRes.on("end", () => {
+      let parsedBody = null;
+      try {
+        parsedBody = body ? JSON.parse(body) : null;
+      } catch (e) {
+        parsedBody = { error: "Non-JSON response", raw: body };
+      }
       res.json({
         success: proxyRes.statusCode < 400,
         statusCode: proxyRes.statusCode,
-        body: body ? JSON.parse(body) : null
+        body: parsedBody
       });
     });
   });
